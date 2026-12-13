@@ -27,6 +27,6 @@ ts_data/
 # OS & editor artifacts
 .DS_Store
 Thumbs.db
-.vscode/*
+.vscode/
 !.vscode/settings.json
 !.vscode/extensions.json
