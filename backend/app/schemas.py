@@ -23,8 +23,22 @@ Password = Annotated[SecretStr, Field(min_length=8, max_length=128)]
 
 
 # ======================================
+# Auth related schema
+# ======================================
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+class AuthUser(BaseModel):
+    user_id: UUID
+    roles: list[str]
+
+
+# ======================================
 # User (customer / seller) related schema
 # ======================================
+
 
 class User(BaseModel):
     name: NonEmptyStr
@@ -33,30 +47,36 @@ class User(BaseModel):
     is_active: bool = True
 
 
-class CustomerSignUpInput(User):
-    password: NonEmptyStr
+class UserSignUpInput(User):
+    password: Password
 
 
-class SellerSignUpInput(User):
-    profile_pic: str
-    password: str
+class CustomerSignUpInput(UserSignUpInput):
+    pass
+
+
+class SellerSignUpInput(UserSignUpInput):
+    pass
 
 
 class UserLoginInput(BaseModel):
     mobile: MobileNumber
-    password: str
+    password: Password
 
 
-class CustomerOutput(User):
-    customer_id: UUID
+# schema for customer output
+class UserOutput(User):
+    user_id: UUID
     created_at: datetime
     is_active: bool = True
 
 
-class SellerOutput(User):
-    seller_id: UUID
-    created_at: datetime
-    is_active: bool = True
+class CustomerOutput(UserOutput):
+    pass
+
+
+class SellerOutput(UserOutput):
+    pass
 
 
 # ======================================

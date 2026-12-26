@@ -1,10 +1,11 @@
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-import asyncpg
-from fastapi import Depends, FastAPI
+from fastapi import FastAPI
 
-from .db import close_db_pool, get_db, init_db_pool
+from .db import close_db_pool, init_db_pool
+from .dependencies import DbDep
+from .routers import users, admin, auth, customers, sellers
 
 
 @asynccontextmanager
@@ -16,7 +17,11 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-DbDep = Annotated[asyncpg.Connection, Depends(get_db)]
+app.include_router(users.router, prefix="/api/v1/users")
+app.include_router(admin.router, prefix="/api/v1/admin")
+app.include_router(auth.router, prefix="/api/v1/auth")
+app.include_router(customers.router, prefix="/api/v1/customers")
+app.include_router(sellers.router, prefix="/api/v1/sellers")
 
 
 @app.get("/health/db")
