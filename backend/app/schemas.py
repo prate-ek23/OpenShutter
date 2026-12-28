@@ -64,7 +64,14 @@ class UserLoginInput(BaseModel):
     password: Password
 
 
-# schema for customer output
+# schema for user self-service output (hides internal fields like is_active / created_at)
+class UserMeOutput(BaseModel):
+    name: NonEmptyStr
+    mobile: MobileNumber
+    email: EmailStr
+
+
+# schema for customer / admin output
 class UserOutput(User):
     user_id: UUID
     created_at: datetime
@@ -77,6 +84,22 @@ class CustomerOutput(UserOutput):
 
 class SellerOutput(UserOutput):
     pass
+
+
+class UserUpdateInput(BaseModel):
+    name: NonEmptyStr | None = None
+    email: EmailStr | None = None
+
+
+class UserUpdateOutput(UserUpdateInput):
+    mobile: MobileNumber
+
+
+class AdminUserUpdateInput(BaseModel):
+    name: NonEmptyStr | None = None
+    email: EmailStr | None = None
+    mobile: MobileNumber | None = None
+    is_active: bool | None = None
 
 
 # ======================================

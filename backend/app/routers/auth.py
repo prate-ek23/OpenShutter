@@ -8,13 +8,13 @@ from ..security import create_access_token, hash_password, verify_password
 
 from ..dependencies import DbDep
 
-from ..schemas import CustomerOutput, CustomerSignUpInput, SellerOutput, SellerSignUpInput, Token
+from ..schemas import CustomerSignUpInput, SellerSignUpInput, Token
 
 router = APIRouter(tags=["Auth"])
 
 
 # Customer SIGNUP
-@router.post("/signup/customer", response_model=CustomerOutput)
+@router.post("/signup/customer", response_model=Token, status_code=status.HTTP_201_CREATED)
 async def signUup_customer(data: CustomerSignUpInput, conn: DbDep):
     hashed = hash_password(data.password.get_secret_value())
 
@@ -39,11 +39,12 @@ async def signUup_customer(data: CustomerSignUpInput, conn: DbDep):
             detail="A user with this mobile or email already exists",
         )
 
-    return dict(row)
+    access_token = create_access_token(user_id=row["user_id"], roles=["CUSTOMER"])
+    return Token(access_token=access_token)
 
 
 # Seller SIGNUP
-@router.post("/signup/seller", response_model=SellerOutput)
+@router.post("/signup/seller", response_model=Token, status_code=status.HTTP_201_CREATED)
 async def signUup_seller(data: SellerSignUpInput, conn: DbDep):
     hashed = hash_password(data.password.get_secret_value())
 
@@ -68,7 +69,8 @@ async def signUup_seller(data: SellerSignUpInput, conn: DbDep):
             detail="A user with this mobile or email already exists",
         )
 
-    return dict(row)
+    access_token = create_access_token(user_id=row["user_id"], roles=["SELLER"])
+    return Token(access_token=access_token)
 
 
 # Login

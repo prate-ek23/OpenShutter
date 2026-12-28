@@ -20,8 +20,8 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(users.router, prefix="/api/v1/users")
 app.include_router(admin.router, prefix="/api/v1/admin")
 app.include_router(auth.router, prefix="/api/v1/auth")
-app.include_router(customers.router, prefix="/api/v1/customers")
-app.include_router(sellers.router, prefix="/api/v1/sellers")
+# app.include_router(customers.router, prefix="/api/v1/customers")
+# app.include_router(sellers.router, prefix="/api/v1/sellers")
 
 
 @app.get("/health/db")
