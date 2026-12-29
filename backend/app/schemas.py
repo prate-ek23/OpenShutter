@@ -106,27 +106,39 @@ class AdminUserUpdateInput(BaseModel):
 # Store related schema
 # ======================================
 
+Latitude = Annotated[float, Field(ge=-90, le=90)]
+Longitude = Annotated[float, Field(ge=-180, le=180)]
 
-class Store(BaseModel):
+
+class StoreBase(BaseModel):
     name: NonEmptyStr
     store_type: Literal["POS_SYNCED", "KIRANA_BILL"]
+    lat: Latitude
+    lon: Longitude
+    address: NonEmptyStr
     open_time: time = time(8, 0)
     close_time: time = time(23, 0)
-    location: str | None = (
-        None  # this validation has to be updated (currently it is a placeholder)
-    )
-    address: NonEmptyStr
 
 
-class StoreCreate(Store):
+class StoreCreate(StoreBase):
     pass
 
 
-class StoreOutput(Store):
-    is_active: bool = True
-    is_open: bool = True
-    seller_id: UUID
+class StoreUpdate(BaseModel):
+    name: NonEmptyStr | None = None
+    store_type: Literal["POS_SYNCED", "KIRANA_BILL"] | None = None
+    lat: Latitude | None = None
+    lon: Longitude | None = None
+    address: NonEmptyStr | None = None
+    open_time: time | None = None
+    close_time: time | None = None
+    is_open: bool | None = None
+
+
+class StoreOutput(StoreBase):
     store_id: UUID
+    seller_id: UUID
+    is_open: bool
     created_at: datetime
     updated_at: datetime
 
